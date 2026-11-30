@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ColorSystem Palette Lab — Batch 2 Day 12</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch { border-radius: 10px; border: 1px solid rgba(148,163,184,0.35); }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-950/85 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-amber-400 flex items-center justify-center text-white font-mono font-bold text-xs shadow-sm shrink-0">
+          AA+
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">ColorSystem Palette Lab</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">WCAG 2.1 AA/AAA Contrast Checker, 50–950 Scale Generator &amp; CSS Tokens</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="randomPairBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">Random Accessible</button>
+        <button id="themeToggle" type="button" aria-label="Toggle theme" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <span id="themeIcon" class="text-sm leading-none">☀️</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Top Grid: Contrast Checker + Live Preview -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Pickers & WCAG Score -->
+      <section class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Foreground &amp; Background</h2>
+          <button id="swapBtn" type="button" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">⇄ Swap Colors</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <label for="fgHex" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Foreground (Text)</label>
+            <div class="flex items-center gap-2.5">
+              <input id="fgPicker" type="color" value="#F8FAFC" class="w-10 h-10 shrink-0" />
+              <input id="fgHex" type="text" value="#F8FAFC" maxlength="7" class="w-full font-mono text-sm font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-2 uppercase" />
+            </div>
+            <div id="fgMeta" class="mt-2 text-[11px] font-mono text-slate-500"></div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <label for="bgHex" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Background</label>
+            <div class="flex items-center gap-2.5">
+              <input id="bgPicker" type="color" value="#0F172A" class="w-10 h-10 shrink-0" />
+              <input id="bgHex" type="text" value="#0F172A" maxlength="7" class="w-full font-mono text-sm font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-2 uppercase" />
+            </div>
+            <div id="bgMeta" class="mt-2 text-[11px] font-mono text-slate-500"></div>
+          </div>
+        </div>
+
+        <!-- Contrast Ratio Big Readout -->
+        <div class="rounded-xl p-4 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+          <div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">WCAG 2.1 Contrast Ratio</div>
+            <div id="contrastRatio" class="text-3xl font-bold font-mono tracking-tight mt-0.5">17.85:1</div>
+          </div>
+          <div class="flex flex-col gap-1.5 items-end">
+            <span id="overallGrade" class="px-3 py-1 rounded-full text-xs font-bold">AAA Pass</span>
+            <button id="autoFixBtn" type="button" class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Auto-fix FG for AAA</button>
+          </div>
+        </div>
+
+        <!-- 4 WCAG Criteria Cards -->
+        <div class="grid grid-cols-2 gap-2.5" id="wcagGrid"></div>
+      </section>
+
+      <!-- Live UI Component Preview -->
+      <section class="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Live Accessibility Preview</h2>
+          <span class="text-[11px] font-mono text-slate-500">Normal 16px · Large 24px · UI Controls</span>
+        </div>
+
+        <div id="livePreviewBox" class="rounded-2xl p-6 sm:p-8 border border-slate-200/30 transition-colors duration-150 space-y-5 flex-1 flex flex-col justify-center">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span id="previewBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border">Design System Token</span>
+            <span class="text-xs font-mono opacity-80">Aa Bb Cc 0123</span>
+          </div>
+          <div>
+            <h3 class="text-2xl sm:text-3xl font-bold tracking-tight">Accessible interfaces scale effortlessly.</h3>
+            <p class="mt-2 text-sm sm:text-base leading-relaxed opacity-90">
+              Regular body text (16px) requires at least 4.5:1 contrast for WCAG AA compliance and 7.0:1 for AAA. Large headings (18.67px bold or 24px regular) require 3.0:1 for AA.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <span id="previewPrimaryBtn" class="px-4 py-2 rounded-lg text-sm font-semibold">Primary Action</span>
+            <span id="previewOutlineBtn" class="px-4 py-2 rounded-lg text-sm font-semibold border-2">Secondary Outline</span>
+            <span class="text-xs font-mono underline underline-offset-4">Inline Text Link →</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between flex-wrap gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <span>Tip: Click any swatch below to test it as Foreground (left-click) or Background (Shift+click).</span>
+          <button id="savePairBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium text-slate-700 dark:text-slate-200">Save Pair</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Brand Scale Generator (50-950) -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold">Design-System 50–950 Scale Generator</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Pick a base brand color to generate a perceptually balanced 11-step ramp with live contrast badges.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2">
+            <label for="tokenPrefix" class="text-xs font-medium text-slate-500">Prefix:</label>
+            <input id="tokenPrefix" type="text" value="brand" class="w-24 text-xs font-mono rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5" />
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="brandPicker" type="color" value="#6366F1" class="w-8 h-8" />
+            <input id="brandHex" type="text" value="#6366F1" maxlength="7" class="w-24 text-xs font-mono font-semibold uppercase rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5" />
+          </div>
+        </div>
+      </div>
+
+      <div id="scaleGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-11 gap-2.5"></div>
+    </section>
+
+    <!-- Saved Pairs + Export Code -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Saved Pairs -->
+      <section class="lg:col-span-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Saved Accessible Pairs</h2>
+          <button id="clearSavedBtn" type="button" class="text-[11px] text-rose-500 hover:underline">Clear</button>
+        </div>
+        <div id="savedPairsList" class="space-y-2 max-h-[260px] overflow-y-auto"></div>
+      </section>
+
+      <!-- Export Tokens -->
+      <section class="lg:col-span-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 text-xs font-medium">
+            <button data-exp="css" type="button" class="exp-tab px-3 py-1 rounded-md">CSS Variables</button>
+            <button data-exp="tailwind" type="button" class="exp-tab px-3 py-1 rounded-md">Tailwind</button>
+            <button data-exp="json" type="button" class="exp-tab px-3 py-1 rounded-md">JSON Tokens</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="downloadTokensBtn" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Download</button>
+            <button id="copyTokensBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white">Copy Tokens</button>
+          </div>
+        </div>
+        <pre id="exportOutput" class="p-4 text-xs font-mono bg-slate-950 text-slate-100 overflow-x-auto max-h-[270px] leading-relaxed"></pre>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+    const STEP_LIGHTNESS = { 50: 97, 100: 93, 200: 85, 300: 75, 400: 63, 500: 53, 600: 44, 700: 36, 800: 27, 900: 19, 950: 11 };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('batch2_day12_color_state');
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        fg: '#F8FAFC',
+        bg: '#0F172A',
+        brand: '#6366F1',
+        prefix: 'brand',
+        exportTab: 'css',
+        saved: [
+          { fg: '#F8FAFC', bg: '#0F172A', name: 'Slate Night' },
+          { fg: '#064E3B', bg: '#D1FAE5', name: 'Emerald Mint' },
+          { fg: '#FEF3C7', bg: '#78350F', name: 'Amber Espresso' }
+        ]
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('batch2_day12_color_state', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function initTheme() {
+      let dark = true;
+      try {
+        if (localStorage.getItem('batch2_day12_theme') === 'light') dark = false;
+      } catch (e) {}
+      document.documentElement.classList.toggle('dark', dark);
+      document.getElementById('themeIcon').textContent = dark ? '☀️' : '🌙';
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      try { localStorage.setItem('batch2_day12_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.classList.remove('opacity-100'); el.classList.add('opacity-0'); }, 2000);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!')).catch(() => fallbackCopy(text));
+      } else { fallbackCopy(text); }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Copied to clipboard!'); } catch (e) { showToast('Copy failed'); }
+      document.body.removeChild(ta);
+    }
+
+    function normalizeHex(hex) {
+      let c = String(hex || '').trim().replace(/^#/, '');
+      if (c.length === 3) c = c.split('').map((x) => x + x).join('');
+      if (!/^[0-9a-fA-F]{6}$/.test(c)) return null;
+      return '#' + c.toUpperCase();
+    }
+
+    function hexToRgb(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+
+    function rgbToHex(r, g, b) {
+      const toH = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+      return ('#' + toH(r) + toH(g) + toH(b)).toUpperCase();
+    }
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h /= 6;
+      }
+      return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+    }
+
+    function hslToHex(h, s, l) {
+      h /= 360; s /= 100; l /= 100;
+      let r, g, b;
+      if (s === 0) { r = g = b = l; } else {
+        const hue2rgb = (p, q, t) => {
+          if (t < 0) t += 1;
+          if (t > 1) t -= 1;
+          if (t < 1 / 6) return p + (q - p) * 6 * t;
+          if (t < 1 / 2) return q;
+          if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+          return p;
+        };
+        const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        const p = 2 * l - q;
+        r = hue2rgb(p, q, h + 1 / 3);
+        g = hue2rgb(p, q, h);
+        b = hue2rgb(p, q, h - 1 / 3);
+      }
+      return rgbToHex(r * 255, g * 255, b * 255);
+    }
+
+    function relativeLuminance(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      const lin = [r, g, b].map((v) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+    }
+
+    function contrastRatio(hex1, hex2) {
+      const l1 = relativeLuminance(hex1);
+      const l2 = relativeLuminance(hex2);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+
+    function generateScale(baseHex) {
+      const rgb = hexToRgb(baseHex);
+      const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+      return STEPS.map((step) => {
+        const targetL = STEP_LIGHTNESS[step];
+        const satBoost = step <= 100 ? Math.max(15, hsl.s - 10) : step >= 900 ? Math.max(18, hsl.s - 8) : hsl.s;
+        const hex = step === 500 ? baseHex : hslToHex(hsl.h, satBoost, targetL);
+        return { step, hex };
+      });
+    }
+
+    function buildExport(scale) {
+      const p = (state.prefix || 'brand').replace(/[^a-zA-Z0-9_-]/g, '') || 'brand';
+      if (state.exportTab === 'css') {
+        const lines = [':root {', `  --color-fg: ${state.fg};`, `  --color-bg: ${state.bg};`, ''];
+        scale.forEach((s) => lines.push(`  --${p}-${s.step}: ${s.hex};`));
+        lines.push('}');
+        return lines.join('\n');
+      }
+      if (state.exportTab === 'tailwind') {
+        const inner = scale.map((s) => `      ${s.step}: '${s.hex}',`).join('\n');
+        return `// tailwind.config.js\nmodule.exports = {\n  theme: {\n    extend: {\n      colors: {\n        ${p}: {\n${inner}\n        },\n      },\n    },\n  },\n};`;
+      }
+      const obj = { foreground: state.fg, background: state.bg, [p]: {} };
+      scale.forEach((s) => { obj[p][String(s.step)] = s.hex; });
+      return JSON.stringify(obj, null, 2);
+    }
+
+    function autoFixForeground() {
+      const bgLum = relativeLuminance(state.bg);
+      const rgb = hexToRgb(state.fg);
+      const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+      const goLighter = bgLum < 0.25;
+      let best = state.fg;
+      for (let step = 0; step <= 100; step++) {
+        const l = goLighter ? Math.min(99, hsl.l + step) : Math.max(2, hsl.l - step);
+        const candidate = hslToHex(hsl.h, hsl.s, l);
+        if (contrastRatio(candidate, state.bg) >= 7.05) {
+          best = candidate;
+          break;
+        }
+        best = candidate;
+      }
+      state.fg = best;
+      renderAll();
+      showToast(`Adjusted foreground to ${best}`);
+    }
+
+    function randomAccessiblePair() {
+      const h = Math.floor(Math.random() * 360);
+      const darkBg = Math.random() > 0.4;
+      state.bg = hslToHex(h, 28 + Math.floor(Math.random() * 35), darkBg ? 10 + Math.floor(Math.random() * 10) : 92 + Math.floor(Math.random() * 6));
+      state.fg = hslToHex((h + 180) % 360, 20 + Math.floor(Math.random() * 35), darkBg ? 90 + Math.floor(Math.random() * 7) : 12 + Math.floor(Math.random() * 10));
+      state.brand = hslToHex(h, 72, 54);
+      renderAll();
+      showToast('Generated accessible palette');
+    }
+
+    function renderAll() {
+      saveState();
+
+      document.getElementById('fgPicker').value = state.fg;
+      document.getElementById('fgHex').value = state.fg;
+      document.getElementById('bgPicker').value = state.bg;
+      document.getElementById('bgHex').value = state.bg;
+      document.getElementById('brandPicker').value = state.brand;
+      document.getElementById('brandHex').value = state.brand;
+      document.getElementById('tokenPrefix').value = state.prefix;
+
+      const fgRgb = hexToRgb(state.fg), fgHsl = rgbToHsl(fgRgb.r, fgRgb.g, fgRgb.b);
+      const bgRgb = hexToRgb(state.bg), bgHsl = rgbToHsl(bgRgb.r, bgRgb.g, bgRgb.b);
+      document.getElementById('fgMeta').textContent = `rgb(${fgRgb.r}, ${fgRgb.g}, ${fgRgb.b}) · hsl(${fgHsl.h}°, ${fgHsl.s}%, ${fgHsl.l}%)`;
+      document.getElementById('bgMeta').textContent = `rgb(${bgRgb.r}, ${bgRgb.g}, ${bgRgb.b}) · hsl(${bgHsl.h}°, ${bgHsl.s}%, ${bgHsl.l}%)`;
+
+      const ratio = contrastRatio(state.fg, state.bg);
+      document.getElementById('contrastRatio').textContent = `${ratio.toFixed(2)}:1`;
+
+      const gradeEl = document.getElementById('overallGrade');
+      if (ratio >= 7) {
+        gradeEl.textContent = 'AAA Excellent';
+        gradeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-500';
+      } else if (ratio >= 4.5) {
+        gradeEl.textContent = 'AA Pass';
+        gradeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-500';
+      } else if (ratio >= 3) {
+        gradeEl.textContent = 'AA Large Only';
+        gradeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-500';
+      } else {
+        gradeEl.textContent = 'Fail';
+        gradeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-500';
+      }
+
+      const checks = [
+        { label: 'AA Normal Text', req: '≥ 4.5:1', pass: ratio >= 4.5 },
+        { label: 'AA Large / UI', req: '≥ 3.0:1', pass: ratio >= 3.0 },
+        { label: 'AAA Normal Text', req: '≥ 7.0:1', pass: ratio >= 7.0 },
+        { label: 'AAA Large Text', req: '≥ 4.5:1', pass: ratio >= 4.5 }
+      ];
+      document.getElementById('wcagGrid').innerHTML = checks.map((c) => `
+        <div class="rounded-xl p-3 border ${c.pass ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-rose-500/30 bg-rose-500/5'}">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-semibold">${c.label}</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${c.pass ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'}">${c.pass ? 'PASS' : 'FAIL'}</span>
+          </div>
+          <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-1">${c.req}</div>
+        </div>
+      `).join('');
+
+      // Live Preview
+      const box = document.getElementById('livePreviewBox');
+      box.style.backgroundColor = state.bg;
+      box.style.color = state.fg;
+      const badge = document.getElementById('previewBadge');
+      badge.style.borderColor = state.fg;
+      const pBtn = document.getElementById('previewPrimaryBtn');
+      pBtn.style.backgroundColor = state.fg;
+      pBtn.style.color = state.bg;
+      const oBtn = document.getElementById('previewOutlineBtn');
+      oBtn.style.borderColor = state.fg;
+      oBtn.style.color = state.fg;
+
+      // Scale Grid
+      const scale = generateScale(state.brand);
+      const scaleGrid = document.getElementById('scaleGrid');
+      scaleGrid.innerHTML = '';
+      scale.forEach((s) => {
+        const onWhite = contrastRatio(s.hex, '#FFFFFF');
+        const onBlack = contrastRatio(s.hex, '#000000');
+        const textColor = onWhite >= onBlack ? '#FFFFFF' : '#0F172A';
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 text-left hover:scale-[1.02] transition-transform';
+        card.innerHTML = `
+          <div class="h-16 p-2 flex flex-col justify-between" style="background:${s.hex};color:${textColor}">
+            <span class="text-[11px] font-bold font-mono">${s.step}</span>
+            <span class="text-[10px] font-mono opacity-90">${Math.max(onWhite, onBlack).toFixed(1)}:1</span>
+          </div>
+          <div class="px-2 py-1.5 bg-slate-50 dark:bg-slate-950 text-[11px] font-mono font-medium text-center">${s.hex}</div>
+        `;
+        card.addEventListener('click', (e) => {
+          if (e.shiftKey) {
+            state.bg = s.hex;
+            showToast(`Set background to ${s.hex}`);
+          } else {
+            state.fg = s.hex;
+            showToast(`Set foreground to ${s.hex}`);
+          }
+          renderAll();
+        });
+        scaleGrid.appendChild(card);
+      });
+
+      // Saved Pairs
+      const savedList = document.getElementById('savedPairsList');
+      savedList.innerHTML = '';
+      if (!state.saved.length) {
+        savedList.innerHTML = '<div class="text-xs text-slate-500 py-4 text-center">No saved pairs yet. Click "Save Pair" above.</div>';
+      } else {
+        state.saved.forEach((pair, idx) => {
+          const r = contrastRatio(pair.fg, pair.bg);
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 transition-colors cursor-pointer';
+          row.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 border border-slate-400/30" style="background:${pair.bg};color:${pair.fg}">Aa</span>
+              <div class="min-w-0">
+                <div class="text-xs font-mono font-semibold truncate">${pair.fg} / ${pair.bg}</div>
+                <div class="text-[11px] text-slate-500">${r.toFixed(2)}:1 · ${r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : 'Low'}</div>
+              </div>
+            </div>
+            <button data-del="${idx}" type="button" class="text-xs text-slate-400 hover:text-rose-500 px-1.5">✕</button>
+          `;
+          row.addEventListener('click', (e) => {
+            if (e.target.dataset.del !== undefined) {
+              state.saved.splice(Number(e.target.dataset.del), 1);
+              renderAll();
+              return;
+            }
+            state.fg = pair.fg;
+            state.bg = pair.bg;
+            renderAll();
+          });
+          savedList.appendChild(row);
+        });
+      }
+
+      // Export tabs & code
+      document.querySelectorAll('.exp-tab').forEach((btn) => {
+        const active = btn.dataset.exp === state.exportTab;
+        btn.className = active
+          ? 'exp-tab px-3 py-1 rounded-md bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
+          : 'exp-tab px-3 py-1 rounded-md text-slate-500 hover:text-slate-900 dark:hover:text-white';
+      });
+      document.getElementById('exportOutput').textContent = buildExport(scale);
+    }
+
+    // Bindings
+    document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+    document.getElementById('randomPairBtn').addEventListener('click', randomAccessiblePair);
+    document.getElementById('autoFixBtn').addEventListener('click', autoFixForeground);
+    document.getElementById('swapBtn').addEventListener('click', () => {
+      const tmp = state.fg; state.fg = state.bg; state.bg = tmp; renderAll();
+    });
+
+    document.getElementById('fgPicker').addEventListener('input', (e) => { state.fg = e.target.value.toUpperCase(); renderAll(); });
+    document.getElementById('bgPicker').addEventListener('input', (e) => { state.bg = e.target.value.toUpperCase(); renderAll(); });
+    document.getElementById('brandPicker').addEventListener('input', (e) => { state.brand = e.target.value.toUpperCase(); renderAll(); });
+
+    document.getElementById('fgHex').addEventListener('change', (e) => { const n = normalizeHex(e.target.value); if (n) { state.fg = n; renderAll(); } else { e.target.value = state.fg; } });
+    document.getElementById('bgHex').addEventListener('change', (e) => { const n = normalizeHex(e.target.value); if (n) { state.bg = n; renderAll(); } else { e.target.value = state.bg; } });
+    document.getElementById('brandHex').addEventListener('change', (e) => { const n = normalizeHex(e.target.value); if (n) { state.brand = n; renderAll(); } else { e.target.value = state.brand; } });
+    document.getElementById('tokenPrefix').addEventListener('input', (e) => { state.prefix = e.target.value; renderAll(); });
+
+    document.getElementById('savePairBtn').addEventListener('click', () => {
+      state.saved.unshift({ fg: state.fg, bg: state.bg, name: 'Custom' });
+      if (state.saved.length > 12) state.saved.pop();
+      renderAll();
+      showToast('Pair saved');
+    });
+
+    document.getElementById('clearSavedBtn').addEventListener('click', () => {
+      state.saved = [];
+      renderAll();
+    });
+
+    document.querySelectorAll('.exp-tab').forEach((btn) => {
+      btn.addEventListener('click', () => { state.exportTab = btn.dataset.exp; renderAll(); });
+    });
+
+    document.getElementById('copyTokensBtn').addEventListener('click', () => {
+      copyText(document.getElementById('exportOutput').textContent);
+    });
+
+    document.getElementById('downloadTokensBtn').addEventListener('click', () => {
+      const ext = state.exportTab === 'css' ? 'css' : state.exportTab === 'tailwind' ? 'js' : 'json';
+      const blob = new Blob([document.getElementById('exportOutput').textContent], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `color-tokens.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded color-tokens.${ext}`);
+    });
+
+    initTheme();
+    renderAll();
+  </script>
+</body>
+</html>
